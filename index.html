@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petrol Price Panic ⛽</title>
+<meta name="description" content="Compare les prix de l'essence dans le monde entier. Le Luxembourg est-il toujours le moins cher?">
+<meta property="og:title" content="Petrol Price Panic ⛽">
+<meta property="og:description" content="Prix de l'essence dans 40+ pays. Mis à jour chaque semaine.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --bg2: #191919;
+    --bg3: #242424;
+    --border: rgba(255,255,255,.1);
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #4ade80;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --lux: #e8c84a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; min-height: 100vh; }
+  
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .logo { display: flex; flex-direction: column; gap: 2px; }
+  .logo-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    letter-spacing: .04em;
+    color: var(--lux);
+    line-height: 1;
+  }
+  .logo-sub { font-size: .75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; letter-spacing: .08em; }
+  .update-badge {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .35rem .9rem;
+    font-size: .7rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+  }
+  
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* Hero row */
+  .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .hero-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+  }
+  .hero-card.lux-card { border-color: var(--lux); }
+  .hero-label { font-size: .65rem; font-family: 'IBM Plex Mono', monospace; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; margin-bottom: .4rem; }
+  .hero-value { font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 1; color: var(--text); }
+  .hero-card.lux-card .hero-value { color: var(--lux); }
+  .hero-small { font-size: .8rem; color: var(--muted); margin-top: .3rem; }
+
+  /* Panic section */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    padding-top: .5rem;
+  }
+  .panic-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .panic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .panic-meter-label { font-family: 'IBM Plex Mono', monospace; font-size: .7rem; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .panic-level {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: .08em;
+    padding: .25rem .75rem;
+    border-radius: 6px;
+    background: rgba(248,113,113,.15);
+    color: var(--red);
+  }
+  .panic-row { display: flex; align-items: center; gap: 12px; margin-bottom: .9rem; }
+  .panic-flag { font-size: 1.2rem; min-width: 28px; }
+  .panic-country { font-size: .875rem; min-width: 110px; color: var(--text); }
+  .panic-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg3);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .panic-fill { height: 100%; border-radius: 5px; transition: width .8s ease; }
+  .panic-price { font-family: 'IBM Plex Mono', monospace; font-size: .875rem; color: var(--text); min-width: 50px; text-align: right; }
+  .panic-savings { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--green); min-width: 52px; text-align: right; }
+  .panic-lux-row { display: flex; align-items: center; gap: 12px; padding: .5rem 0; border-top: 1px solid var(--border); margin-top: .5rem; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  .tab-btn {
+    padding: .45rem 1.1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .04em;
+  }
+  .tab-btn.active { background: var(--bg3); color: var(--text); border-color: rgba(255,255,255,.3); }
+  .tab-btn:hover:not(.active) { border-color: rgba(255,255,255,.2); color: var(--text); }
+
+  /* Search */
+  .search-wrap { position: relative; margin-bottom: 1rem; }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .9rem; pointer-events: none; }
+  #searchBox {
+    width: 100%;
+    padding: .6rem 1rem .6rem 2.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .875rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--text);
+  }
+  #searchBox::placeholder { color: var(--muted); }
+  #searchBox:focus { outline: none; border-color: var(--lux); }
+
+  /* Country list */
+  .list-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px .5rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .65rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .list-header .rk { min-width: 28px; }
+  .list-header .cn { flex: 1; }
+  .list-header .bw { width: 100px; }
+  .list-header .pv { min-width: 58px; text-align: right; }
+
+  #countryList { max-height: 440px; overflow-y: auto; }
+  #countryList::-webkit-scrollbar { width: 4px; }
+  #countryList::-webkit-scrollbar-track { background: transparent; }
+  #countryList::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .c-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .6rem 8px;
+    border-radius: 8px;
+    cursor: default;
+    transition: background .15s;
+  }
+  .c-row:hover { background: var(--bg3); }
+  .c-row.is-lux { background: rgba(232,200,74,.08); border: 1px solid rgba(232,200,74,.2); margin: 3px 0; }
+  .rk { font-size: .7rem; color: var(--muted); min-width: 28px; font-family: 'IBM Plex Mono', monospace; }
+  .flag { font-size: 1rem; }
+  .cn { flex: 1; font-size: .875rem; }
+  .bw { width: 100px; }
+  .bar { height: 5px; border-radius: 3px; }
+  .pv { font-family: 'IBM Plex Mono', monospace; font-size: .8rem; min-width: 58px; text-align: right; }
+
+  /* Compare */
+  #tab1 { display: none; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .cmp-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+  select.cmp-sel {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .5rem .75rem;
+    font-size: .8rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  select.cmp-sel:focus { outline: none; border-color: var(--lux); }
+  .cmp-price { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; line-height: 1; margin-bottom: .25rem; }
+  .cmp-rank { font-size: .75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .cmp-diff {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: .875rem;
+  }
+  .cmp-green { color: var(--green); font-weight: 500; }
+  .cmp-red { color: var(--red); font-weight: 500; }
+  .cmp-neutral { color: var(--muted); }
+
+  /* Share */
+  .share-bar {
+    margin-top: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+  .share-text { font-size: .75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; letter-spacing: .06em; }
+  .share-btn {
+    padding: .4rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: .75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .share-btn:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+
+  .sort-btn {
+    padding: .4rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: .75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .02em;
+  }
+  .sort-btn.active { background: var(--bg3); color: var(--text); border-color: rgba(255,255,255,.3); }
+  .sort-btn:hover:not(.active) { border-color: rgba(255,255,255,.2); color: var(--text); }
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: .7rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 540px) {
+    main { padding: 1.25rem 1rem 3rem; }
+    .hero { grid-template-columns: 1fr 1fr; }
+    .cmp-grid { grid-template-columns: 1fr; }
+    .hero-value { font-size: 2.2rem; }
+    .panic-country { min-width: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-title">⛽ Petrol Price Panic</div>
+    <div class="logo-sub">Prix essence SP95 · EUR/litre · Monde entier</div>
+  </div>
+  <div class="update-badge">Mis à jour: Mars 2026</div>
+</header>
+
+<main>
+
+  <!-- Hero stats -->
+  <div class="hero">
+    <div class="hero-card lux-card">
+      <div class="hero-label">🇱🇺 Luxembourg</div>
+      <div class="hero-value" id="luxPrice">—</div>
+      <div class="hero-small">EUR / litre SP95</div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-label">Rang mondial</div>
+      <div class="hero-value" id="luxRank">—</div>
+      <div class="hero-small">sur <span id="totalCountries">—</span> pays</div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-label">Économie vs voisins</div>
+      <div class="hero-value" id="luxSaving">—</div>
+      <div class="hero-small">EUR économisés / 50L</div>
+    </div>
+  </div>
+
+  <!-- Panic meter -->
+  <div class="section-title">Niveau de panique — voisins</div>
+  <div class="panic-box">
+    <div class="panic-header">
+      <div class="panic-meter-label">Luxembourg vs pays voisins</div>
+      <div class="panic-level" id="panicLabel">ALERTE ROUGE</div>
+    </div>
+    <div id="panicRows"></div>
+    <div class="panic-lux-row">
+      <div class="panic-flag">🇱🇺</div>
+      <div class="panic-country" style="color:var(--lux)">Luxembourg</div>
+      <div class="panic-track" style="flex:1">
+        <div class="panic-fill" id="luxBar" style="background:var(--lux)"></div>
+      </div>
+      <div class="panic-price" id="luxBarPrice" style="color:var(--lux)">—</div>
+      <div class="panic-savings" style="color:var(--lux)">REF</div>
+    </div>
+    <div style="margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);font-family:'IBM Plex Mono',monospace">
+      ↑ Les barres montrent le prix relatif. Plus courte = moins cher. Luxembourg = référence.
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0,this)">Classement mondial</button>
+    <button class="tab-btn" onclick="showTab(1,this)">Comparer 2 pays</button>
+  </div>
+
+  <!-- Tab 0: Ranking -->
+  <div id="tab0">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="sort-btn active" id="sortAsc" onclick="setSort('asc',this)">⬇ Moins cher en premier</button>
+      <button class="sort-btn" id="sortDesc" onclick="setSort('desc',this)">⬆ Plus cher en premier</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchBox" placeholder="Rechercher un pays..." oninput="renderList()">
+    </div>
+    <div class="list-header">
+      <span class="rk">#</span>
+      <span style="flex:1">Pays</span>
+      <span class="bw">Prix relatif</span>
+      <span class="pv">EUR/L</span>
+    </div>
+    <div id="countryList"></div>
+  </div>
+
+  <!-- Tab 1: Compare -->
+  <div id="tab1">
+    <div class="cmp-grid">
+      <div class="cmp-card">
+        <select class="cmp-sel" id="sel1" onchange="renderCompare()"></select>
+        <div class="cmp-price" id="cmpPrice1" style="color:var(--lux)">—</div>
+        <div class="cmp-rank" id="cmpRank1">—</div>
+        <div class="cmp-diff" id="cmpDiff1"></div>
+      </div>
+      <div class="cmp-card">
+        <select class="cmp-sel" id="sel2" onchange="renderCompare()"></select>
+        <div class="cmp-price" id="cmpPrice2" style="color:var(--green)">—</div>
+        <div class="cmp-rank" id="cmpRank2">—</div>
+        <div class="cmp-diff" id="cmpDiff2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share bar -->
+  <div class="share-bar">
+    <span class="share-text">Partager :</span>
+    <button class="share-btn" onclick="shareTwitter()">Twitter / X</button>
+    <button class="share-btn" onclick="shareWhatsApp()">WhatsApp</button>
+    <button class="share-btn" onclick="copyLink()">Copier le lien</button>
+  </div>
+
+</main>
+
+<footer>
+  ⛽ Petrol Price Panic · Données: GlobalPetrolPrices.com · Mise à jour hebdomadaire · Valeurs indicatives
+</footer>
+
+<script>
+const DATA = [
+  {c:"Venezuela",f:"🇻🇪",p:0.02},
+  {c:"Libya",f:"🇱🇾",p:0.03},
+  {c:"Iran",f:"🇮🇷",p:0.05},
+  {c:"Algeria",f:"🇩🇿",p:0.32},
+  {c:"Kuwait",f:"🇰🇼",p:0.34},
+  {c:"Saudi Arabia",f:"🇸🇦",p:0.40},
+  {c:"Egypt",f:"🇪🇬",p:0.42},
+  {c:"Russia",f:"🇷🇺",p:0.55},
+  {c:"Nigeria",f:"🇳🇬",p:0.58},
+  {c:"Malaysia",f:"🇲🇾",p:0.60},
+  {c:"Mexico",f:"🇲🇽",p:0.80},
+  {c:"USA",f:"🇺🇸",p:0.87},
+  {c:"Brazil",f:"🇧🇷",p:0.90},
+  {c:"Canada",f:"🇨🇦",p:0.95},
+  {c:"China",f:"🇨🇳",p:0.98},
+  {c:"South Africa",f:"🇿🇦",p:1.00},
+  {c:"India",f:"🇮🇳",p:1.05},
+  {c:"Australia",f:"🇦🇺",p:1.12},
+  {c:"Turkey",f:"🇹🇷",p:1.22},
+  {c:"Japan",f:"🇯🇵",p:1.28},
+  {c:"Poland",f:"🇵🇱",p:1.37},
+  {c:"Czech Republic",f:"🇨🇿",p:1.40},
+  {c:"Hungary",f:"🇭🇺",p:1.42},
+  {c:"Romania",f:"🇷🇴",p:1.44},
+  {c:"Luxembourg",f:"🇱🇺",p:1.45},
+  {c:"Austria",f:"🇦🇹",p:1.46},
+  {c:"Spain",f:"🇪🇸",p:1.57},
+  {c:"South Korea",f:"🇰🇷",p:1.58},
+  {c:"Croatia",f:"🇭🇷",p:1.60},
+  {c:"UK",f:"🇬🇧",p:1.65},
+  {c:"Portugal",f:"🇵🇹",p:1.66},
+  {c:"Germany",f:"🇩🇪",p:1.70},
+  {c:"Belgium",f:"🇧🇪",p:1.72},
+  {c:"Switzerland",f:"🇨🇭",p:1.73},
+  {c:"France",f:"🇫🇷",p:1.76},
+  {c:"Italy",f:"🇮🇹",p:1.82},
+  {c:"Denmark",f:"🇩🇰",p:1.86},
+  {c:"Greece",f:"🇬🇷",p:1.87},
+  {c:"Finland",f:"🇫🇮",p:1.88},
+  {c:"Sweden",f:"🇸🇪",p:1.92},
+  {c:"Netherlands",f:"🇳🇱",p:1.97},
+  {c:"Norway",f:"🇳🇴",p:2.12},
+];
+
+const sorted = [...DATA].sort((a,b)=>a.p-b.p);
+const alpha = [...DATA].sort((a,b)=>a.c.localeCompare(b.c));
+const maxP = sorted[sorted.length-1].p;
+const lux = DATA.find(d=>d.c==="Luxembourg");
+const luxIdx = sorted.findIndex(d=>d.c==="Luxembourg");
+let currentSort = 'asc';
+
+const NEIGHBORS = [
+  {c:"Belgique",f:"🇧🇪",p:1.72},
+  {c:"France",f:"🇫🇷",p:1.76},
+  {c:"Allemagne",f:"🇩🇪",p:1.70},
+  {c:"Pays-Bas",f:"🇳🇱",p:1.97},
+];
+
+function priceColor(p){
+  if(p<=1.0) return "#4ade80";
+  if(p<=1.5) return "#fbbf24";
+  return "#f87171";
+}
+
+function init(){
+  // Hero
+  document.getElementById("luxPrice").textContent = lux.p.toFixed(2)+" €";
+  document.getElementById("luxRank").textContent = "#"+(luxIdx+1);
+  document.getElementById("totalCountries").textContent = sorted.length;
+
+  // Average saving vs neighbors for 50L tank
+  const avgNeighbor = NEIGHBORS.reduce((s,n)=>s+n.p,0)/NEIGHBORS.length;
+  const saving50L = ((avgNeighbor-lux.p)*50).toFixed(1);
+  document.getElementById("luxSaving").textContent = saving50L+" €";
+
+  // Panic rows
+  const refPrice = maxP;
+  const luxBarW = Math.round((lux.p/refPrice)*100);
+  document.getElementById("luxBar").style.width = luxBarW+"%";
+  document.getElementById("luxBarPrice").textContent = lux.p.toFixed(2)+" €";
+
+  const pr = document.getElementById("panicRows");
+  NEIGHBORS.forEach(n=>{
+    const barW = Math.round((n.p/refPrice)*100);
+    const diff = n.p - lux.p;
+    const pct = Math.round((diff/lux.p)*100);
+    pr.innerHTML += `<div class="panic-row">
+      <div class="panic-flag">${n.f}</div>
+      <div class="panic-country">${n.c}</div>
+      <div class="panic-track">
+        <div class="panic-fill" style="width:${barW}%;background:${priceColor(n.p)}"></div>
+      </div>
+      <div class="panic-price">${n.p.toFixed(2)} €</div>
+      <div class="panic-savings">+${pct}%</div>
+    </div>`;
+  });
+
+  // Panic label
+  const avgDiff = (avgNeighbor-lux.p)/lux.p;
+  let label = avgDiff>0.2?"🚨 ALERTE ROUGE":avgDiff>0.1?"⚠️ ALERTE ORANGE":"✅ CALME";
+  document.getElementById("panicLabel").textContent = label;
+
+  // Selects — alphabetical order
+  const sels = [document.getElementById("sel1"),document.getElementById("sel2")];
+  alpha.forEach(d=>{
+    const idx = sorted.indexOf(d);
+    sels.forEach(s=>{
+      const o=document.createElement("option");
+      o.value=idx; o.textContent=d.f+" "+d.c;
+      s.appendChild(o);
+    });
+  });
+  document.getElementById("sel1").value = luxIdx;
+  document.getElementById("sel2").value = sorted.findIndex(d=>d.c==="France");
+
+  renderList();
+  renderCompare();
+}
+
+function setSort(dir, btn){
+  currentSort = dir;
+  document.querySelectorAll(".sort-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderList();
+}
+
+function renderList(){
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  let list = sorted.filter(d=>d.c.toLowerCase().includes(q));
+  if(currentSort === 'desc') list = [...list].reverse();
+  const container = document.getElementById("countryList");
+  container.innerHTML="";
+  list.forEach(d=>{
+    const rank = sorted.indexOf(d)+1;
+    const barW = Math.round((d.p/maxP)*100);
+    const isLux = d.c==="Luxembourg";
+    const el = document.createElement("div");
+    el.className = "c-row"+(isLux?" is-lux":"");
+    el.innerHTML = `
+      <div class="rk">#${rank}</div>
+      <div class="flag">${d.f}</div>
+      <div class="cn">${d.c}${isLux?' <span style="font-size:.65rem;color:var(--lux);font-family:\'IBM Plex Mono\',monospace;margin-left:4px">YOU ARE HERE</span>':""}</div>
+      <div class="bw"><div class="bar" style="width:${barW}%;background:${priceColor(d.p)}"></div></div>
+      <div class="pv" style="color:${priceColor(d.p)}">${d.p.toFixed(2)} €</div>`;
+    container.appendChild(el);
+  });
+}
+
+function renderCompare(){
+  const i1=+document.getElementById("sel1").value;
+  const i2=+document.getElementById("sel2").value;
+  const d1=sorted[i1], d2=sorted[i2];
+  document.getElementById("cmpPrice1").textContent=d1.p.toFixed(2)+" €";
+  document.getElementById("cmpRank1").textContent="Rang mondial #"+(i1+1)+" sur "+sorted.length;
+  document.getElementById("cmpPrice2").textContent=d2.p.toFixed(2)+" €";
+  document.getElementById("cmpRank2").textContent="Rang mondial #"+(i2+1)+" sur "+sorted.length;
+
+  const diff=d2.p-d1.p;
+  const pct=Math.abs((diff/d1.p)*100).toFixed(1);
+  const saving50=Math.abs(diff*50).toFixed(1);
+
+  if(Math.abs(diff)<0.01){
+    document.getElementById("cmpDiff1").innerHTML=`<span class="cmp-neutral">Prix identiques</span>`;
+    document.getElementById("cmpDiff2").innerHTML=`<span class="cmp-neutral">Prix identiques</span>`;
+  } else if(diff>0){
+    document.getElementById("cmpDiff1").innerHTML=`<span class="cmp-green">+ économique de ${pct}%</span><br><span style="font-size:.75rem;color:var(--muted)">Économie: ${saving50} € pour 50L</span>`;
+    document.getElementById("cmpDiff2").innerHTML=`<span class="cmp-red">+ cher de ${pct}%</span><br><span style="font-size:.75rem;color:var(--muted)">Surcoût: ${saving50} € pour 50L</span>`;
+  } else {
+    document.getElementById("cmpDiff1").innerHTML=`<span class="cmp-red">+ cher de ${pct}%</span><br><span style="font-size:.75rem;color:var(--muted)">Surcoût: ${saving50} € pour 50L</span>`;
+    document.getElementById("cmpDiff2").innerHTML=`<span class="cmp-green">+ économique de ${pct}%</span><br><span style="font-size:.75rem;color:var(--muted)">Économie: ${saving50} € pour 50L</span>`;
+  }
+}
+
+function showTab(n,btn){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab0").style.display=n===0?"block":"none";
+  document.getElementById("tab1").style.display=n===1?"block":"none";
+}
+
+function shareTwitter(){
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent("Le Luxembourg a l'essence la moins chère d'Europe occidentale! Voir les prix dans 40+ pays 👇 #PetrolPricePanic #Luxembourg");
+  window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`,'_blank');
+}
+function shareWhatsApp(){
+  const url = encodeURIComponent(window.location.href);
+  const text = encodeURIComponent("⛽ Regarde les prix de l'essence dans 40+ pays! Le Luxembourg est #"+(luxIdx+1)+" mondial.");
+  window.open(`https://wa.me/?text=${text}%20${url}`,'_blank');
+}
+function copyLink(){
+  navigator.clipboard.writeText(window.location.href).then(()=>{
+    alert("Lien copié!");
+  });
+}
+
+init();
+</script>
+</body>
+</html>
